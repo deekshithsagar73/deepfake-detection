@@ -1,0 +1,143 @@
+# Deepfake Detection Configuration
+
+# Model Configuration
+model:
+  architecture: "ensemble"
+  num_classes: 2
+  dropout_rate: 0.3
+  pretrained: true
+  
+  # Individual models
+  resnet50:
+    pretrained: true
+    freeze_early_layers: true
+    
+  resnet101:
+    pretrained: true
+    freeze_early_layers: true
+    
+  resnet152:
+    pretrained: true
+    freeze_early_layers: true
+
+# Training Configuration
+training:
+  epochs: 50
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 1e-4
+  scheduler: "cosine"
+  
+  # Data augmentation
+  augmentation:
+    horizontal_flip: 0.5
+    rotation: 10
+    brightness: 0.2
+    contrast: 0.2
+    saturation: 0.2
+    hue: 0.1
+
+# Data Configuration
+data:
+  input_size: [224, 224]
+  num_channels: 3
+  max_frames: 100
+  target_fps: 30
+  
+  # Frame extraction
+  frame_extraction:
+    method: "uniform"
+    num_frames: 10
+    overlap: 0.5
+    
+  # Temporal analysis
+  temporal:
+    window_size: 10
+    threshold: 0.5
+
+# Detection Configuration
+detection:
+  threshold: 0.5
+  confidence_threshold: 0.7
+  
+  # Ensemble voting
+  ensemble:
+    weights: [0.3, 0.3, 0.4]  # ResNet-50, ResNet-101, ResNet-152
+    fusion_method: "weighted_average"
+
+# Performance Configuration
+performance:
+  inference_batch_size: 1
+  max_memory_usage: 2048  # MB
+  gpu_acceleration: true
+  
+  # Optimization
+  optimization:
+    mixed_precision: true
+    gradient_accumulation: 1
+    max_grad_norm: 1.0
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+  
+  # Request limits
+  max_file_size: 100  # MB
+  max_duration: 300   # seconds
+  
+  # Response format
+  response:
+    include_confidence: true
+    include_temporal_analysis: true
+    include_visualization: false
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # File logging
+  file:
+    enabled: true
+    path: "logs/deepfake_detection.log"
+    max_size: 10  # MB
+    backup_count: 5
+
+# Dataset Configuration
+datasets:
+  # Supported datasets
+  supported:
+    - "faceforensics"
+    - "dfdc"
+    - "celeb_df"
+    - "custom"
+  
+  # Dataset paths
+  paths:
+    faceforensics: "data/faceforensics"
+    dfdc: "data/dfdc"
+    celeb_df: "data/celeb_df"
+    custom: "data/custom"
+
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "auc"
+  
+  # Cross-validation
+  cross_validation:
+    enabled: true
+    folds: 5
+    stratify: true
+  
+  # Test configuration
+  test:
+    batch_size: 16
+    num_workers: 4
+    pin_memory: true
